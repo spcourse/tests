@@ -6,6 +6,13 @@ only("read_data.py")
 download("yearly_avg_temp.csv", "https://github.com/spcourse/gradient-descent/raw/main/read-data/yearly_avg_temp.csv")
 
 
+def source():
+    # checkpy reads the student's file in the OS default encoding (cp1252 on
+    # Windows), which turns the "°" in their print into "Â°". Read it as UTF-8.
+    with open("read_data.py", encoding="utf-8") as f:
+        return f.read()
+
+
 @test()
 def noMinMax():
     """the program finds the extremes without min() or max()"""
@@ -24,7 +31,7 @@ def noMinMax():
 @test(timeout=30)
 def listsExist():
     """the lists years, avg_tns and avg_txs are defined"""
-    module = getModule()
+    module = getModule(src=source())
     for name in ("years", "avg_tns", "avg_txs"):
         assert hasattr(module, name), f"The list '{name}' should be defined in your code."
         assert isinstance(getattr(module, name), list), f"'{name}' should be a list."
@@ -33,7 +40,7 @@ def listsExist():
 @passed(listsExist, hide=False)
 def listsContent():
     """the lists contain every row of the file, with the right types"""
-    module = getModule()
+    module = getModule(src=source())
     for name, kind, first, last in [
         ("years", int, 1901, 2025),
         ("avg_tns", float, 4.58, 6.68),
@@ -56,7 +63,7 @@ def listsContent():
 @test(timeout=30)
 def extremesMin():
     """prints the coldest and warmest year for the average minimum temperature"""
-    output = outputOf()
+    output = outputOf(src=source())
     for line in [
         "Coldest year (avg min temp): 1929 (3.63°C)",
         "Warmest year (avg min temp): 2024 (7.71°C)",
@@ -67,7 +74,7 @@ def extremesMin():
 @test(timeout=30)
 def extremesMax():
     """prints the coldest and warmest year for the average maximum temperature"""
-    output = outputOf()
+    output = outputOf(src=source())
     for line in [
         "Coldest year (avg max temp): 1963 (11.70°C)",
         "Warmest year (avg max temp): 2022 (15.96°C)",
