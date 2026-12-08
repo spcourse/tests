@@ -8,6 +8,9 @@ download("emissions.csv", "https://github.com/spcourse/gradient-descent/raw/main
 monkeypatch.patchMatplotlib()
 
 import matplotlib.pyplot as plt
+# patchMatplotlib makes plt.show() a no-op, so every later plot lands on the same axes
+# and the last plt.title() wins. On screen, show() ends the figure: mimic that.
+plt.show = lambda *args, **kwargs: plt.figure()
 
 TARGET_MSE = 0.0167
 LEARNING_TITLES = [0.2445, 0.1379, 0.0889]   # visualize_learning(emissions, warming, 0, 0, 0.001)
@@ -284,9 +287,13 @@ def plotsConvergedFit():
 def plotsMseCurve():
     """the MSE of the converged run is plotted over the iterations"""
     for ax in allAxes():
-        for line in ax.get_lines():
-            ys = [float(y) for y in line.get_ydata()]
+        # plt.plot gives lines, plt.scatter gives collections of points
+        curves = [[float(y) for y in line.get_ydata()] for line in ax.get_lines()]
+        curves += [[float(y) for _, y in sorted(c.get_offsets(), key=lambda p: p[0])]
+                   for c in ax.collections]
+        for ys in curves:
             if (len(ys) >= 10 and all(math.isfinite(y) for y in ys)
+                    and ys[0] > ys[-1]   # a flat line (such as w = b = 0) is not an MSE curve
                     and all(a >= b - 1e-12 for a, b in zip(ys, ys[1:]))
                     and ys[-1] <= TARGET_MSE + 0.00005):
                 return
